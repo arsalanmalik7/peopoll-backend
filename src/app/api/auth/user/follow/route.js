@@ -30,8 +30,16 @@ export async function POST(request) {
       AND NOT (${followerId} = ANY(followers));
     `;
 
+    const updatedUser = await sql`
+      SELECT id, email, dob, gender, followers, following
+      FROM auth_users
+      WHERE id = ${followerId}
+    `;
+
+    console.log("Updated user:", updatedUser);
+
     return Response.json(
-      { message: "User followed successfully" },
+      { message: "User followed successfully", user: updatedUser[0] },
       { status: 200 }
     );
   } catch (error) {

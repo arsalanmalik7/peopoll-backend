@@ -11,7 +11,7 @@ export async function GET(request) {
 
     if (bearer && !emailFromQuery) {
       const sessions = await sql`
-        SELECT u.id, u.email, u.dob, u.gender
+        SELECT u.id, u.email, u.dob, u.gender, u.followers, u.following
         FROM auth_sessions s
         JOIN auth_users u ON s."userId" = u.id
         WHERE s."sessionToken" = ${bearer} AND s.expires > NOW()
@@ -23,8 +23,9 @@ export async function GET(request) {
     const email = emailFromQuery;
     if (!email) return Response.json({ error: "Provide ?email= or Bearer token" }, { status: 400 });
 
+    console.log("Fetching user with email:", email);
     const rows = await sql`
-      SELECT id, email, dob, gender
+      SELECT id, email, dob, gender, followers, following
       FROM auth_users
       WHERE email = ${email}
     `;

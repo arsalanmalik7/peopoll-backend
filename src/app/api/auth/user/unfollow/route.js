@@ -25,8 +25,14 @@ export async function POST(request) {
       WHERE id = ${followingId};
     `;
 
+    const updatedUser = await sql`
+      SELECT id, email, dob, gender, followers, following
+      FROM auth_users
+      WHERE id = ${followerId}
+    `;
+
     return new Response(
-      JSON.stringify({ message: "User unfollowed successfully" }),
+      JSON.stringify({ message: "User unfollowed successfully", user: updatedUser[0] }),
       { status: 200 }
     );
   } catch (error) {
